@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opentool-server-crawler"
+version = "0.2.1"
+description = "OpenTool server for web crawling with Crawl4AI"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "OpenTool Hub" }]
+license = { text = "MIT" }
+dependencies = [
+  "opentool-python==0.2.0",
+  "crawl4ai>=0.8,<0.9"
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8"
+]
+
+[project.scripts]
+opentool-server-crawler = "opentool_server_crawler.server:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+opentool_server_crawler = ["crawler_tool.json"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,99 @@
+{
+  "opentool": "1.0.0",
+  "info": {
+    "title": "Crawler",
+    "version": "0.2.1",
+    "description": "Fetch known HTTP(S) web pages as Markdown. Not for local files, directories, disk scans, or finding large files."
+  },
+  "functions": [
+    {
+      "name": "crawl",
+      "description": "Fetch one HTTP(S) web page as Markdown, with optional page data. Not for local filesystem tasks.",
+      "parameters": [
+        { "name": "url", "schema": { "type": "string" }, "description": "Web page URL (http/https), not a local path or file:// URL.", "required": true },
+        { "name": "waitFor", "schema": { "type": "string" }, "description": "Optional Crawl4AI wait_for condition, such as css:.content.", "required": false },
+        { "name": "jsCode", "schema": { "type": "string" }, "description": "Optional JavaScript to run before extraction.", "required": false },
+        { "name": "cssSelector", "schema": { "type": "string" }, "description": "Optional CSS selector limiting extracted content.", "required": false },
+        { "name": "cacheMode", "schema": { "type": "string", "enum": ["enabled", "bypass", "disabled", "read_only", "write_only"] }, "description": "Optional Crawl4AI cache mode. Default bypass.", "required": false },
+        { "name": "includeLinks", "schema": { "type": "boolean" }, "description": "Include page links in the response. Disabled by default to save context.", "required": false },
+        { "name": "includeMedia", "schema": { "type": "boolean" }, "description": "Include page media URLs in the response. Disabled by default to save context.", "required": false },
+        { "name": "includeExtractedContent", "schema": { "type": "boolean" }, "description": "Include Crawl4AI extracted content when available. Disabled by default to save context.", "required": false },
+        { "name": "includeHtml", "schema": { "type": "boolean" }, "description": "Include raw HTML in the response. Disabled by default because it can be large.", "required": false },
+        { "name": "includeCleanedHtml", "schema": { "type": "boolean" }, "description": "Include cleaned HTML in the response. Disabled by default because it can be large.", "required": false },
+        { "name": "wordCountThreshold", "schema": { "type": "integer" }, "description": "Minimum word count threshold for content blocks.", "required": false },
+        { "name": "timeout", "schema": { "type": "integer" }, "description": "Per-page timeout in milliseconds.", "required": false },
+        { "name": "maxChars", "schema": { "type": "integer" }, "description": "Maximum Markdown characters to return. Default 8000.", "required": false }
+      ],
+      "return": {
+        "name": "CrawlResult",
+        "schema": { "$ref": "#/schemas/CrawlResult" },
+        "description": "Crawl result normalized for OpenTool clients."
+      }
+    },
+    {
+      "name": "crawl_many",
+      "description": "Fetch a supplied list of HTTP(S) web pages. Not for local filesystem tasks or recursive discovery.",
+      "parameters": [
+        { "name": "urls", "schema": { "type": "array", "items": { "type": "string" } }, "description": "Web page URLs (http/https), not local paths or file:// URLs.", "required": true },
+        { "name": "maxConcurrency", "schema": { "type": "integer" }, "description": "Maximum concurrent crawls.", "required": false },
+        { "name": "waitFor", "schema": { "type": "string" }, "description": "Optional Crawl4AI wait_for condition.", "required": false },
+        { "name": "jsCode", "schema": { "type": "string" }, "description": "Optional JavaScript to run before extraction.", "required": false },
+        { "name": "cssSelector", "schema": { "type": "string" }, "description": "Optional CSS selector limiting extracted content.", "required": false },
+        { "name": "cacheMode", "schema": { "type": "string", "enum": ["enabled", "bypass", "disabled", "read_only", "write_only"] }, "description": "Optional Crawl4AI cache mode. Default bypass.", "required": false },
+        { "name": "includeLinks", "schema": { "type": "boolean" }, "description": "Include page links in each response. Disabled by default to save context.", "required": false },
+        { "name": "includeMedia", "schema": { "type": "boolean" }, "description": "Include page media URLs in each response. Disabled by default to save context.", "required": false },
+        { "name": "includeExtractedContent", "schema": { "type": "boolean" }, "description": "Include Crawl4AI extracted content when available. Disabled by default to save context.", "required": false },
+        { "name": "includeHtml", "schema": { "type": "boolean" }, "description": "Include raw HTML in each response. Disabled by default because it can be large.", "required": false },
+        { "name": "includeCleanedHtml", "schema": { "type": "boolean" }, "description": "Include cleaned HTML in each response. Disabled by default because it can be large.", "required": false },
+        { "name": "wordCountThreshold", "schema": { "type": "integer" }, "description": "Minimum word count threshold for content blocks.", "required": false },
+        { "name": "timeout", "schema": { "type": "integer" }, "description": "Per-page timeout in milliseconds.", "required": false },
+        { "name": "maxChars", "schema": { "type": "integer" }, "description": "Maximum Markdown characters per result. Default 8000.", "required": false }
+      ],
+      "return": {
+        "name": "CrawlManyResult",
+        "schema": { "$ref": "#/schemas/CrawlManyResult" },
+        "description": "Batch crawl results and summary metadata."
+      }
+    }
+  ],
+  "schemas": {
+    "CrawlMetadata": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "statusCode": { "type": "integer" },
+        "markdownChars": { "type": "integer" },
+        "returnedMarkdownChars": { "type": "integer" },
+        "truncated": { "type": "boolean" }
+      }
+    },
+    "CrawlResult": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "markdown": { "type": "string" },
+        "extractedContent": { "type": "string" },
+        "links": { "type": "object" },
+        "media": { "type": "object" },
+        "html": { "type": "string" },
+        "cleanedHtml": { "type": "string" },
+        "error": { "type": "string" },
+        "metadata": { "$ref": "#/schemas/CrawlMetadata" }
+      }
+    },
+    "CrawlManyResult": {
+      "type": "object",
+      "properties": {
+        "results": { "type": "array", "items": { "$ref": "#/schemas/CrawlResult" } },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "requested": { "type": "integer" },
+            "succeeded": { "type": "integer" },
+            "failed": { "type": "integer" }
+          }
+        }
+      }
+    }
+  }
+}
